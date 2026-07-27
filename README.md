@@ -46,3 +46,7 @@ MoveOS-RAG/
 └── README.md
 
 langchain==0.3.27
+
+To deploy this RAG apllication add the "Start Command" in Render:
+
+streamlit run app.py --server.port=$PORT --server.address=0.0.0.0
