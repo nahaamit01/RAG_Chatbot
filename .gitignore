@@ -11,6 +11,3 @@ __pycache__/
 
 # macOS
 .DS_Store
-
-# Chroma DB (optional)
-chroma_db/
