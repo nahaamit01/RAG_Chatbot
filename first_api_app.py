@@ -34,4 +34,4 @@ def chat(request: ChatRequest):
         answer=answer
     )
 
-# To run this app: uvicorn first_api_app:app --reload ..
+# To run this app: python -m uvicorn first_api_app:app --reload ..
