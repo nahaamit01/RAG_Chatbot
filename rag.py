@@ -2,9 +2,7 @@ import os
 from dotenv import load_dotenv
 
 from langchain_groq import ChatGroq
-# from langchain_ollama import OllamaEmbeddings
 from langchain_huggingface import HuggingFaceEmbeddings
-
 from langchain_chroma import Chroma
 
 from langchain.chains import create_retrieval_chain
@@ -14,60 +12,65 @@ from prompt import prompt
 
 load_dotenv()
 
-# ==========================================
-# LOAD VECTOR DATABASE :
-# ==========================================
 
-# embeddings = OllamaEmbeddings(
-#     model="nomic-embed-text:latest"
-# )
-
-embeddings = HuggingFaceEmbeddings(
-    model_name="BAAI/bge-small-en-v1.5")
-
-vectorstore = Chroma(
-    persist_directory="./chroma_db",
-    embedding_function=embeddings
-)
+retrieval_chain = None
 
 
-# ==========================================
-# LOAD LLM MODEL :
-# ==========================================
+def get_retrieval_chain():
 
-llm = ChatGroq(
-    groq_api_key=os.getenv("GROQ_API_KEY"),
-    model_name="llama-3.3-70b-versatile"
-)
+    global retrieval_chain
 
-# ==========================================
-# CREATE RAG CHAIN :
-# ==========================================
+    if retrieval_chain is None:
 
-retriever = vectorstore.as_retriever(
-    search_type="mmr",
-    search_kwargs={
-        "k": 10,
-        "fetch_k": 40
-    }
-)
+        print("Loading embeddings...")
 
+        embeddings = HuggingFaceEmbeddings(
+            model_name="BAAI/bge-small-en-v1.5"
+        )
 
-document_chain = create_stuff_documents_chain(
-    llm,
-    prompt
-)
+        print("Loading Chroma DB...")
 
-retrieval_chain = create_retrieval_chain(
-    retriever,
-    document_chain
-)
+        vectorstore = Chroma(
+            persist_directory="./chroma_db",
+            embedding_function=embeddings
+        )
+
+        retriever = vectorstore.as_retriever(
+            search_type="mmr",
+            search_kwargs={
+                "k": 10,
+                "fetch_k": 40
+            }
+        )
+
+        print("Loading LLM...")
+
+        llm = ChatGroq(
+            groq_api_key=os.getenv("GROQ_API_KEY"),
+            model_name="llama-3.3-70b-versatile"
+        )
+
+        document_chain = create_stuff_documents_chain(
+            llm,
+            prompt
+        )
+
+        retrieval_chain = create_retrieval_chain(
+            retriever,
+            document_chain
+        )
+
+        print("RAG loaded successfully")
+
+    return retrieval_chain
 
 
 
 def ask_question(question):
 
-    response = retrieval_chain.invoke(
+    chain = get_retrieval_chain()
+
+    response = chain.invoke(
         {
             "input": question
         }
