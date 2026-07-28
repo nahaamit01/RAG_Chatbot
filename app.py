@@ -50,14 +50,22 @@ st.title("🤖 MoveOS Training Material Chatbot")
 @st.cache_resource(show_spinner="Loading MoveOS knowledge base...")
 def get_retrieval_chain():
 
+    st.write("Loading embeddings...")
+
     embeddings = HuggingFaceEmbeddings(
         model_name="BAAI/bge-small-en-v1.5"
     )
+
+    st.write("Embeddings loaded..")
+
+    st.write("Loading Chroma...")
 
     vectorstore = Chroma(
         persist_directory=CHROMA_DB_DIR,
         embedding_function=embeddings
     )
+
+    st.write("Chroma loaded..")
 
     retriever = vectorstore.as_retriever(
         search_type="mmr",
@@ -66,12 +74,14 @@ def get_retrieval_chain():
             "fetch_k": 40
         }
     )
+    st.write("Loading Groq and llm model...")
 
     llm = ChatGroq(
         groq_api_key=GROQ_API_KEY,
         model_name="llama-3.3-70b-versatile",
         temperature=0
     )
+    st.write("Groq and and llm model loaded..")
 
     document_chain = create_stuff_documents_chain(
         llm,
@@ -82,7 +92,8 @@ def get_retrieval_chain():
         retriever,
         document_chain
     )
-
+    st.write("RAG Ready.....")
+    
     return retrieval_chain
 
 
