@@ -93,7 +93,7 @@ def get_retrieval_chain():
         document_chain
     )
     st.write("RAG Ready.....")
-    
+
     return retrieval_chain
 
 
@@ -167,6 +167,7 @@ if question:
                 st.write(f"**Page:** {page + 1}")
                 st.write(doc.page_content)
                 st.divider()
+
 
 
 
