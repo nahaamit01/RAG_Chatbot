@@ -1,3 +1,5 @@
+''' To run this file: streamlit run frontend/streamlit_app.py'''
+
 import requests
 import streamlit as st
 import time
@@ -55,4 +57,3 @@ if question:
             st.error(f"API Error: {response.status_code}")
             st.code(response.text)
 
-        

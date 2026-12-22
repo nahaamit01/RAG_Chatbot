@@ -8,7 +8,7 @@ from langchain_chroma import Chroma
 from langchain.chains import create_retrieval_chain
 from langchain.chains.combine_documents import create_stuff_documents_chain
 
-from prompt import prompt
+from backend.prompt import prompt
 
 load_dotenv()
 
@@ -44,8 +44,8 @@ def get_retrieval_chain():
         retriever = vectorstore.as_retriever(
             search_type="mmr",
             search_kwargs={
-                "k": 10,
-                "fetch_k": 40
+                "k": 4,
+                "fetch_k": 10
             }
         )
 

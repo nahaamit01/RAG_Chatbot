@@ -1,9 +1,11 @@
+'''To run this api file: python3 -m uvicorn backend.first_api_app:app --reload'''
+
 from fastapi import FastAPI
 
-from models import ChatRequest
-from models import ChatResponse
+from backend.models import ChatRequest
+from backend.models import ChatResponse
 
-from rag import ask_question
+from backend.rag import ask_question
 
 
 app = FastAPI(
