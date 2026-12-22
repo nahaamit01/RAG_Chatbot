@@ -78,7 +78,8 @@ def get_retrieval_chain():
 
     llm = ChatGroq(
         groq_api_key=GROQ_API_KEY,
-        model_name="llama-3.3-70b-versatile",
+        # model_name="llama-3.3-70b-versatile",
+        model_name = os.getenv("GROQ_MODEL"),
         temperature=0
     )
     st.write("Groq and and llm model loaded..")
