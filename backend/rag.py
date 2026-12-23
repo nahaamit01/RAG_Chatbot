@@ -67,36 +67,31 @@ def get_retrieval_chain():
     return vectorstore, retriever, document_chain
 
 
+
+
 def ask_question(question):
 
     vector_db, document_retriever, doc_chain = get_retrieval_chain()
 
-    # Step 1: Retrieve documents with similarity scores
-    docs_with_scores = vector_db.similarity_search_with_relevance_scores(
-        question,
-        k=4
-    )
+    # Step 1: Retrieve documents using MMR:
+    relevant_docs = document_retriever.invoke(question)
 
-    print("Retrieved documents and scores:")
+    print(f"Retrieved {len(relevant_docs)} documents using MMR")
 
-    for doc, score in docs_with_scores:
-        print(f"Score: {score}")
+    for i, doc in enumerate(relevant_docs, start=1):
+        print(f"\nDocument {i}:")
+        print(doc.page_content[:200])
 
-    # Step 2: Filter relevant documents
-    relevant_docs = [
-        doc for doc, score in docs_with_scores
-        if score >= SIMILARITY_THRESHOLD
-    ]
-
+    # Step 2: Check if relevant documents were retrieved:
     if not relevant_docs:
         return FALLBACK_RESPONSE
 
-    # Step 3: Prepare context
+    # Step 3: Prepare context:
     context = "\n\n".join(
         doc.page_content for doc in relevant_docs
     )
 
-    # Step 4: Generate answer
+    # Step 4: Generate answer:
     response = doc_chain.invoke(
         {
             "input": question,
